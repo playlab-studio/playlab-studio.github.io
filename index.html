@@ -62,12 +62,6 @@
   /* A arte do 5 Dias tem uma faixa preta embaixo: amplia e mostra só o cenário (o topo). */
   .thumb.crop { overflow: hidden; }
   .thumb.crop img { display: block; width: 150%; margin-left: -25%; }
-  .thumb.kart {
-    display: grid;
-    place-items: center;
-    font-size: 64px;
-    background: linear-gradient(135deg, #1b1f4a, #6a2bd9 55%, #ff7a5c);
-  }
   .body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .body h2 { margin: 0; font-size: 20px; }
   .body p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
@@ -102,7 +96,7 @@
     </a>
 
     <a class="card" href="./corrida-maluca/">
-      <div class="thumb kart" aria-hidden="true">🏎️</div>
+      <img class="thumb" src="./img/corrida-maluca.webp" alt="" loading="lazy">
       <div class="body">
         <h2>Corrida Maluca</h2>
         <p>Kart antigravidade com loops, espirais e trechos de cabeça pra baixo.</p>

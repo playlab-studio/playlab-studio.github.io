@@ -95,6 +95,7 @@ jobs:
           mkdir -p site/5dias site/caranguejada site/corrida-maluca
 
           cp index.html site/
+          cp -r img site/   # capas que não vêm dos repositórios dos jogos
           cp -r _src/5dias/dist/.                        site/5dias/
           cp -r _src/caranguejada/packages/client/dist/. site/caranguejada/
 
