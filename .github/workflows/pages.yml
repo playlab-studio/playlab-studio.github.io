@@ -1,0 +1,137 @@
+# Monta o site da organização juntando os jogos web dos outros repositórios.
+# Este repositório guarda só a página inicial e este workflow: o código dos jogos
+# continua em cada repositório e é baixado, compilado e publicado aqui a cada execução.
+#
+# Resultado:
+#   https://playlab-studio.github.io/                 → index.html (página inicial)
+#   https://playlab-studio.github.io/5dias/           → playlab-studio/5diasparasair-game-web
+#   https://playlab-studio.github.io/caranguejada/    → playlab-studio/caranguejada-game-web
+#   https://playlab-studio.github.io/corrida-maluca/  → playlab-studio/corridamaluca-game-web
+#
+# Pré-requisito (uma vez): Settings → Pages → Source = "GitHub Actions".
+
+name: Publica os jogos no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botão "Run workflow" na aba Actions
+  repository_dispatch: # disparado pelos repositórios dos jogos a cada push (ver README)
+    types: [jogo-atualizado]
+
+# Nada de permissão por padrão: cada job pede só o que usa.
+permissions: {}
+
+# Um deploy por vez; um novo cancela o que ainda estiver na fila.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compila e monta o site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Baixa este repositório (página inicial)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Os três repositórios são públicos: o checkout não precisa de token.
+      # Se algum virar privado, acrescente `token: ${{ secrets.GAMES_READ_TOKEN }}`
+      # (fine-grained PAT ou GitHub App com Contents: read só nesses repositórios).
+      - name: Baixa o 5 Dias para Sair
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: playlab-studio/5diasparasair-game-web
+          path: _src/5dias
+          persist-credentials: false
+
+      - name: Baixa o Caranguejada
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: playlab-studio/caranguejada-game-web
+          path: _src/caranguejada
+          persist-credentials: false
+
+      - name: Baixa o Corrida Maluca
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: playlab-studio/corridamaluca-game-web
+          path: _src/corrida-maluca
+          persist-credentials: false
+
+      - name: Instala o Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            _src/5dias/package-lock.json
+            _src/caranguejada/package-lock.json
+
+      # vite.config.ts já usa base './', então o build funciona em qualquer subpasta.
+      - name: Compila o 5 Dias para Sair
+        working-directory: _src/5dias
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      # O vite.config.ts do Caranguejada não define `base` (sairia /assets/... da raiz do
+      # domínio). O --base=./ resolve isso só aqui, sem mexer no repositório do jogo.
+      - name: Compila o Caranguejada
+        working-directory: _src/caranguejada
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build -w @caranguejada/client -- --base=./
+
+      - name: Monta a pasta do site
+        run: |
+          set -euo pipefail
+          rm -rf site
+          mkdir -p site/5dias site/caranguejada site/corrida-maluca
+
+          cp index.html site/
+          cp -r _src/5dias/dist/.                        site/5dias/
+          cp -r _src/caranguejada/packages/client/dist/. site/caranguejada/
+
+          # Corrida Maluca não tem build: copia só os arquivos do cliente
+          # (a mesma whitelist FILES do server.js; servidor, testes e docker ficam de fora).
+          for f in index.html game.js track.js tracks.js karts.js net.js three.min.js; do
+            cp "_src/corrida-maluca/$f" site/corrida-maluca/
+          done
+
+      # Trava de segurança: se algum jogo voltar a gerar caminho absoluto (src="/..."),
+      # ele abriria em branco dentro da subpasta. Melhor falhar aqui do que publicar quebrado.
+      - name: Confere caminhos relativos
+        run: |
+          set -euo pipefail
+          if grep -nE '(src|href)="/[^/]' site/*/index.html; then
+            echo "::error::Caminho absoluto num index.html: o jogo não abre dentro da subpasta."
+            exit 1
+          fi
+          du -sh site site/*
+
+      - name: Empacota para o Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Publica
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publica no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayLab Studio — Jogos</title>
+<meta name="description" content="Jogos de navegador da PlayLab Studio. É só clicar e jogar.">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --card: #ffffff;
+    --text: #1d1b19;
+    --muted: #6b655e;
+    --line: #e4dfd8;
+    --accent: #d9573b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141312;
+      --card: #1f1d1b;
+      --text: #f2eee9;
+      --muted: #a39b92;
+      --line: #34302c;
+      --accent: #ff7a5c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 16px 64px; }
+  header h1 { margin: 0 0 4px; font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.02em; }
+  header p { margin: 0 0 32px; color: var(--muted); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  a.card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  a.card:hover, a.card:focus-visible { transform: translateY(-3px); border-color: var(--accent); outline: none; }
+  .thumb {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+    background: #222;
+  }
+  /* A arte do 5 Dias tem uma faixa preta embaixo: amplia e mostra só o cenário (o topo). */
+  .thumb.crop { overflow: hidden; }
+  .thumb.crop img { display: block; width: 150%; margin-left: -25%; }
+  .thumb.kart {
+    display: grid;
+    place-items: center;
+    font-size: 64px;
+    background: linear-gradient(135deg, #1b1f4a, #6a2bd9 55%, #ff7a5c);
+  }
+  .body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .body h2 { margin: 0; font-size: 20px; }
+  .body p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
+  .play { margin-top: 10px; font-weight: 600; color: var(--accent); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PlayLab Studio</h1>
+    <p>Jogos de navegador. É só clicar e jogar, sem instalar nada.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="./5dias/">
+      <div class="thumb crop"><img src="./5dias/assets/Images/cenarioProjogoAceso.png" alt="" loading="lazy"></div>
+      <div class="body">
+        <h2>5 Dias para Sair</h2>
+        <p>Atenda o caixa sem irritar o chefe e, escondido dele, busque um emprego melhor. Aguente 5 dias.</p>
+        <span class="play">Jogar →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./caranguejada/">
+      <img class="thumb" src="./caranguejada/capa.webp" alt="" loading="lazy">
+      <div class="body">
+        <h2>Caranguejada</h2>
+        <p>A água tá subindo! Pegue uma arma e derrube os outros caranguejos no mar.</p>
+        <span class="play">Jogar →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./corrida-maluca/">
+      <div class="thumb kart" aria-hidden="true">🏎️</div>
+      <div class="body">
+        <h2>Corrida Maluca</h2>
+        <p>Kart antigravidade com loops, espirais e trechos de cabeça pra baixo.</p>
+        <span class="play">Jogar →</span>
+      </div>
+    </a>
+  </div>
+
+  <footer>Modo solo. Funciona direto no navegador, inclusive no celular.</footer>
+</main>
+</body>
+</html>
