@@ -13,6 +13,15 @@ Site da PlayLab Studio no GitHub Pages: uma página inicial com links para os jo
 
 No Pages não existe servidor (Node/WebSocket), então os três rodam em **modo solo**. Cada jogo tenta consultar a configuração do servidor (`/api/config` ou `/config.json`), recebe 404 e esconde o modo online sozinho. Esse 404 no console é esperado.
 
+### Bloqueio de celular no 5 Dias para Sair
+
+O 5 Dias precisa de teclado (barra de espaço, Esc) e não funciona em celular/tablet. Duas camadas, ambas só neste repositório:
+
+- **Página inicial:** em aparelho de toque, o card ganha o selo "Só no computador" (`.so-pc` no `index.html`).
+- **Página do jogo:** o workflow copia `injetar/so-computador.js` para `site/5dias/` e injeta a tag `<script>` antes do `</head>`. Em aparelho de toque (`(hover: none) and (pointer: coarse)`), o script esconde o canvas e mostra uma tela com "Copiar link", "Ver outros jogos" e uma saída discreta para quem tem teclado conectado (fica liberado na sessão). O passo falha se a injeção não acontecer.
+
+Para aplicar em outro jogo, repita o `cp` + `sed` no `pages.yml` apontando para a pasta dele e coloque a classe `precisa-teclado` e o selo no card.
+
 ## Configuração (uma vez)
 
 1. Em **Settings → Pages → Build and deployment → Source**, escolha **GitHub Actions**.

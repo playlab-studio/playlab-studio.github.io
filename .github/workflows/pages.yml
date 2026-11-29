@@ -105,6 +105,16 @@ jobs:
             cp "_src/corrida-maluca/$f" site/corrida-maluca/
           done
 
+      # O 5 Dias precisa de teclado e não funciona em celular/tablet. O bloqueio é injetado
+      # só aqui (como o --base=./ do Caranguejada), sem mexer no repositório do jogo.
+      - name: Injeta o bloqueio de celular no 5 Dias para Sair
+        run: |
+          set -euo pipefail
+          cp injetar/so-computador.js site/5dias/
+          sed -i 's#</head>#  <script src="./so-computador.js"></script>\n  </head>#' site/5dias/index.html
+          grep -q 'src="./so-computador.js"' site/5dias/index.html \
+            || { echo "::error::Não achei </head> no index.html do 5 Dias: bloqueio de celular não injetado."; exit 1; }
+
       # Trava de segurança: se algum jogo voltar a gerar caminho absoluto (src="/..."),
       # ele abriria em branco dentro da subpasta. Melhor falhar aqui do que publicar quebrado.
       - name: Confere caminhos relativos
