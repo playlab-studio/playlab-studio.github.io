@@ -66,18 +66,16 @@
   .body h2 { margin: 0; font-size: 20px; }
   .body p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
   .play { margin-top: 10px; font-weight: 600; color: var(--accent); }
-  /* Jogos que precisam de teclado: no celular/tablet o card avisa e o jogo mostra um bloqueio
-     (injetar/so-computador.js, colocado no build pelo workflow). */
-  .so-pc { display: none; }
-  @media (hover: none) and (pointer: coarse) {
-    .so-pc {
-      display: inline-flex; align-self: flex-start; gap: 6px; align-items: center;
-      padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      background: var(--line); color: var(--text);
-    }
-    a.card.precisa-teclado .thumb { filter: grayscale(.7) brightness(.8); }
-    a.card.precisa-teclado .play { color: var(--muted); }
+  /* Jogos que precisam de teclado: no celular/tablet o próprio jogo mostra o aviso ao abrir,
+     com botão para voltar (injetar/so-computador.js, colocado no build pelo workflow). */
+  /* Onde dá pra jogar: touch (celular), teclado (computador), controle. */
+  .plataformas { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .plataformas li {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px;
+    font-size: 13px; color: var(--muted); white-space: nowrap;
   }
+  .plataformas li span { font-size: 14px; line-height: 1; }
   footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
 </style>
 </head>
@@ -89,12 +87,14 @@
   </header>
 
   <div class="grid">
-    <a class="card precisa-teclado" href="./5dias/">
+    <a class="card" href="./5dias/">
       <div class="thumb crop"><img src="./5dias/assets/Images/cenarioProjogoAceso.png" alt="" loading="lazy"></div>
       <div class="body">
-        <span class="so-pc">💻 Só no computador: precisa de teclado</span>
         <h2>5 Dias para Sair</h2>
         <p>Atenda o caixa sem irritar o chefe e, escondido dele, busque um emprego melhor. Aguente 5 dias.</p>
+        <ul class="plataformas" aria-label="Disponível para">
+          <li><span aria-hidden="true">⌨️</span>Teclado (computador)</li>
+        </ul>
         <span class="play">Jogar →</span>
       </div>
     </a>
@@ -104,6 +104,10 @@
       <div class="body">
         <h2>Caranguejada</h2>
         <p>A água tá subindo! Pegue uma arma e derrube os outros caranguejos no mar.</p>
+        <ul class="plataformas" aria-label="Disponível para">
+          <li><span aria-hidden="true">📱</span>Touch (celular)</li>
+          <li><span aria-hidden="true">⌨️</span>Teclado (computador)</li>
+        </ul>
         <span class="play">Jogar →</span>
       </div>
     </a>
@@ -113,6 +117,11 @@
       <div class="body">
         <h2>Corrida Maluca</h2>
         <p>Kart antigravidade com loops, espirais e trechos de cabeça pra baixo.</p>
+        <ul class="plataformas" aria-label="Disponível para">
+          <li><span aria-hidden="true">📱</span>Touch (celular)</li>
+          <li><span aria-hidden="true">⌨️</span>Teclado (computador)</li>
+          <li><span aria-hidden="true">🎮</span>Controle</li>
+        </ul>
         <span class="play">Jogar →</span>
       </div>
     </a>
